@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Evaluador Técnico de Proyectos de Cooperación</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&family=IBM+Plex+Sans:wght@400;500;600&display=swap');
+
+:root{
+  --navy:#1B2A4A;
+  --navy-deep:#101a30;
+  --cream:#F6F4EE;
+  --gold:#A9824F;
+  --green:#3F7A57;
+  --amber:#B8862E;
+  --red:#9B3D43;
+  --ink:#1E222A;
+  --line:#D9D4C7;
+}
+
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;}
+body{
+  background:var(--cream);
+  color:var(--ink);
+  font-family:'IBM Plex Sans',sans-serif;
+  min-height:100vh;
+  display:flex;
+  align-items:flex-start;
+  justify-content:center;
+  padding:40px 20px;
+}
+
+.shell{width:100%;max-width:680px;}
+
+.masthead{
+  display:flex;align-items:center;gap:16px;
+  border-bottom:2px solid var(--navy);
+  padding-bottom:18px;margin-bottom:28px;
+}
+.seal{
+  width:46px;height:46px;border-radius:50%;
+  border:2px solid var(--navy);
+  display:flex;align-items:center;justify-content:center;
+  font-family:'Source Serif 4',serif;font-weight:700;font-size:18px;
+  color:var(--navy);flex-shrink:0;
+}
+.masthead-text .eyebrow{
+  font-size:11px;letter-spacing:.12em;text-transform:uppercase;
+  color:var(--gold);font-weight:600;
+}
+.masthead-text h1{
+  font-family:'Source Serif 4',serif;
+  font-size:24px;margin:2px 0 0;color:var(--navy-deep);font-weight:700;
+}
+
+.progress-track{display:flex;gap:6px;margin-bottom:6px;}
+.progress-seg{flex:1;height:4px;background:var(--line);border-radius:2px;overflow:hidden;}
+.progress-seg.done{background:var(--navy);}
+.progress-label{font-size:12px;color:#6b6458;margin-bottom:30px;letter-spacing:.02em;}
+
+.card{
+  background:#fff;border:1px solid var(--line);border-radius:4px;
+  padding:36px 38px;box-shadow:0 1px 3px rgba(20,20,20,.04);
+}
+
+.step-label{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--gold);font-weight:600;margin-bottom:8px;}
+.step-title{font-family:'Source Serif 4',serif;font-size:22px;color:var(--navy-deep);margin:0 0 6px;font-weight:600;}
+.step-sub{font-size:14px;color:#5b5648;margin:0 0 26px;line-height:1.5;}
+
+.field{margin-bottom:22px;}
+.field label{display:block;font-size:13.5px;font-weight:600;color:var(--ink);margin-bottom:8px;}
+.field input[type=text],
+.field input[type=number],
+.field select{
+  width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:3px;
+  font-family:'IBM Plex Sans',sans-serif;font-size:14px;background:#fdfcf9;color:var(--ink);
+}
+.field input:focus,.field select:focus{outline:2px solid var(--navy);outline-offset:1px;}
+
+.opt-group{display:flex;flex-direction:column;gap:8px;}
+.opt{
+  border:1px solid var(--line);border-radius:3px;padding:11px 14px;
+  display:flex;align-items:center;gap:10px;cursor:pointer;font-size:14px;
+  transition:border-color .15s,background .15s;
+}
+.opt:hover{border-color:var(--gold);}
+.opt input{accent-color:var(--navy);}
+.opt.selected{border-color:var(--navy);background:#F8F6F0;}
+
+/* ODS chips */
+.ods-grid{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:6px;}
+.ods-chip{
+  border:1px solid var(--line);border-radius:3px;padding:7px 11px;
+  font-size:12.5px;cursor:pointer;user-select:none;
+  transition:border-color .12s,background .12s,color .12s;
+  display:flex;align-items:center;gap:5px;
+}
+.ods-chip:hover{border-color:var(--gold);}
+.ods-chip.selected{border-color:var(--navy);background:var(--navy);color:#fff;}
+.ods-chip .num{font-weight:700;font-size:11px;}
+.ods-help{font-size:12px;color:#7a7060;margin-top:6px;}
+
+.nav-row{display:flex;justify-content:space-between;align-items:center;margin-top:32px;}
+button{
+  font-family:'IBM Plex Sans',sans-serif;font-size:14px;font-weight:600;
+  padding:11px 22px;border-radius:3px;cursor:pointer;border:1px solid var(--navy);letter-spacing:.01em;
+}
+.btn-primary{background:var(--navy);color:#fff;}
+.btn-primary:hover{background:var(--navy-deep);}
+.btn-primary:disabled{opacity:.4;cursor:not-allowed;}
+.btn-ghost{background:transparent;color:var(--navy);border-color:var(--line);}
+.btn-ghost:hover{border-color:var(--navy);}
+.btn-copy{
+  background:transparent;color:var(--navy);border:1px solid var(--navy);
+  display:flex;align-items:center;gap:7px;font-size:13px;padding:9px 16px;
+}
+.btn-copy:hover{background:var(--navy);color:#fff;}
+.btn-copy.copied{background:var(--green);border-color:var(--green);color:#fff;}
+
+.result-top{text-align:center;margin-bottom:24px;}
+.light{
+  width:84px;height:84px;border-radius:50%;margin:0 auto 14px;
+  display:flex;align-items:center;justify-content:center;
+  font-family:'Source Serif 4',serif;font-size:26px;font-weight:700;color:#fff;
+  box-shadow:inset 0 0 0 4px rgba(255,255,255,.25);
+}
+.light.green{background:var(--green);}
+.light.amber{background:var(--amber);}
+.light.red{background:var(--red);}
+.result-verdict{font-family:'Source Serif 4',serif;font-size:20px;color:var(--navy-deep);font-weight:600;margin:0 0 4px;}
+.result-score{font-size:13px;color:#6b6458;}
+
+.breakdown{display:flex;gap:10px;margin:22px 0;}
+.bd-card{flex:1;border:1px solid var(--line);border-radius:3px;padding:14px 12px;}
+.bd-card .bd-label{font-size:10px;text-transform:uppercase;letter-spacing:.08em;color:var(--gold);font-weight:600;margin-bottom:4px;}
+.bd-card .bd-val{font-family:'Source Serif 4',serif;font-size:22px;color:var(--navy-deep);font-weight:700;}
+
+.ods-tags{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px;}
+.ods-tag{font-size:11px;background:var(--navy);color:#fff;border-radius:2px;padding:3px 7px;font-weight:600;}
+
+.reco-title{
+  font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--navy);
+  font-weight:600;margin:24px 0 10px;border-top:1px solid var(--line);padding-top:18px;
+}
+.reco-item{display:flex;gap:10px;font-size:14px;line-height:1.5;margin-bottom:10px;color:var(--ink);}
+.reco-item .dot{width:6px;height:6px;border-radius:50%;background:var(--gold);margin-top:7px;flex-shrink:0;}
+
+.export-row{
+  display:flex;justify-content:space-between;align-items:center;
+  margin-top:28px;padding-top:18px;border-top:1px solid var(--line);
+}
+</style>
+</head>
+<body>
+<div class="shell">
+
+  <div class="masthead">
+    <div class="seal">ETP</div>
+    <div class="masthead-text">
+      <div class="eyebrow">Unidad de revisión técnica</div>
+      <h1>Evaluador Técnico de Proyectos</h1>
+    </div>
+  </div>
+
+  <div class="progress-track" id="progressTrack"></div>
+  <div class="progress-label" id="progressLabel"></div>
+  <div class="card" id="card"></div>
+
+</div>
+
+<script>
+const state = {
+  step: 0,
+  general: { sector:'', poblacion:'', presupuesto:'', duracion:'' },
+  answers: {},
+  odsSelected: []
+};
+
+const steps = ['general','marco','derechos','ods','resultado'];
+
+const marcoQuestions = [
+  { id:'objetivo', q:'¿El objetivo del proyecto está formulado de forma clara y verificable?',
+    opts:[['Sí, es específico y medible',2],['Parcialmente, es algo ambiguo',1],['No, es vago o muy general',0]] },
+  { id:'indicadores', q:'¿Los indicadores propuestos son SMART (específicos, medibles, alcanzables)?',
+    opts:[['Sí, cuentan con línea base y metas',2],['Solo algunos indicadores cumplen los criterios',1],['No hay indicadores definidos',0]] },
+  { id:'riesgos', q:'¿Se identificaron riesgos y supuestos del proyecto?',
+    opts:[['Sí, con plan de mitigación',2],['Se mencionan pero sin plan de mitigación',1],['No se identificaron riesgos',0]] },
+  { id:'presupuesto_coherente', q:'¿El presupuesto está alineado con las actividades planteadas?',
+    opts:[['Sí, hay coherencia clara',2],['Hay algunas inconsistencias menores',1],['No, el presupuesto no se corresponde con las actividades',0]] },
+];
+
+const derechosQuestions = [
+  { id:'enfoque_derechos', q:'¿El proyecto integra un enfoque de derechos humanos en su diseño?',
+    opts:[['Sí, de forma transversal',2],['Se menciona pero no se desarrolla',1],['No se considera',0]] },
+  { id:'participacion', q:'¿La población meta participó en el diseño o diagnóstico del proyecto?',
+    opts:[['Sí, hubo consulta o co-diseño',2],['Hubo consulta limitada',1],['No hubo participación',0]] },
+  { id:'sostenibilidad', q:'¿Existe una estrategia de sostenibilidad más allá del periodo de financiamiento?',
+    opts:[['Sí, está definida y es viable',2],['Se menciona pero es poco concreta',1],['No se contempla',0]] },
+  { id:'genero_diversidad', q:'¿Se incorpora un enfoque de género e inclusión de poblaciones vulnerables?',
+    opts:[['Sí, de forma explícita',2],['De forma parcial o implícita',1],['No se incorpora',0]] },
+];
+
+const odsQuestions = [
+  { id:'ods_identificacion', q:'¿El proyecto identifica explícitamente los ODS a los que contribuye?',
+    opts:[['Sí, con ODS y metas específicas',2],['Se mencionan ODS pero sin metas concretas',1],['No se identifican ODS',0]] },
+  { id:'ods_coherencia', q:'¿Existe coherencia entre las actividades del proyecto y los ODS declarados?',
+    opts:[['Sí, la vinculación es clara y directa',2],['Hay coherencia parcial',1],['No hay coherencia o no se declaran ODS',0]] },
+  { id:'ods_indicadores', q:'¿Los indicadores del proyecto están vinculados a metas de los ODS?',
+    opts:[['Sí, al menos un indicador por ODS',2],['La vinculación existe pero es débil',1],['No hay vinculación con indicadores ODS',0]] },
+];
+
+const odsList = [
+  {n:1,name:'Sin pobreza'},{n:2,name:'Hambre cero'},{n:3,name:'Salud y bienestar'},
+  {n:4,name:'Educación de calidad'},{n:5,name:'Igualdad de género'},
+  {n:6,name:'Agua limpia'},{n:7,name:'Energía asequible'},{n:8,name:'Trabajo decente'},
+  {n:9,name:'Industria e innovación'},{n:10,name:'Reducción de desigualdades'},
+  {n:11,name:'Ciudades sostenibles'},{n:12,name:'Producción responsable'},
+  {n:13,name:'Acción climática'},{n:14,name:'Vida submarina'},{n:15,name:'Vida de ecosistemas'},
+  {n:16,name:'Paz e instituciones'},{n:17,name:'Alianzas para los objetivos'},
+];
+
+function render(){
+  renderProgress();
+  const card = document.getElementById('card');
+  const s = steps[state.step];
+  if(s==='general') card.innerHTML = renderGeneral();
+  else if(s==='marco') card.innerHTML = renderQuestions('marco', marcoQuestions, 'Marco lógico', 'Estos criterios evalúan la solidez técnica de la formulación del proyecto.');
+  else if(s==='derechos') card.innerHTML = renderQuestions('derechos', derechosQuestions, 'Enfoque de derechos y sostenibilidad', 'Estos criterios evalúan el enfoque social y la viabilidad a largo plazo.');
+  else if(s==='ods') card.innerHTML = renderODS();
+  else if(s==='resultado') card.innerHTML = renderResultado();
+  attachHandlers();
+}
+
+function renderProgress(){
+  const track = document.getElementById('progressTrack');
+  const stepNames = ['Datos generales','Marco lógico','Derechos','Agenda 2030','Resultado'];
+  const idx = state.step;
+  track.innerHTML = steps.map((_,i)=>`<div class="progress-seg ${i<=idx?'done':''}"></div>`).join('');
+  document.getElementById('progressLabel').textContent = `${stepNames[idx]} · Paso ${idx+1} de ${steps.length}`;
+}
+
+function renderGeneral(){
+  const g = state.general;
+  const sectors = ['Desarrollo social','Salud','Educación','Gobernanza e institucionalidad','Medio ambiente y cambio climático','Género','Otro'];
+  const opts = sectors.map(s=>`<option ${g.sector===s?'selected':''}>${s}</option>`).join('');
+  return `
+    <div class="step-label">Datos generales</div>
+    <h2 class="step-title">Identificación del proyecto</h2>
+    <p class="step-sub">Estos datos no afectan el puntaje, pero contextualizan el diagnóstico final.</p>
+    <div class="field">
+      <label for="sector">Sector de intervención</label>
+      <select id="sector"><option value="">Selecciona un sector</option>${opts}</select>
+    </div>
+    <div class="field">
+      <label for="poblacion">Población meta</label>
+      <input type="text" id="poblacion" placeholder="Ej.: mujeres rurales, jóvenes en vulnerabilidad..." value="${g.poblacion}">
+    </div>
+    <div class="field">
+      <label for="presupuesto">Presupuesto aproximado (USD)</label>
+      <input type="number" id="presupuesto" placeholder="Ej.: 50000" value="${g.presupuesto}">
+    </div>
+    <div class="field">
+      <label for="duracion">Duración estimada (meses)</label>
+      <input type="number" id="duracion" placeholder="Ej.: 18" value="${g.duracion}">
+    </div>
+    <div class="nav-row"><span></span><button class="btn-primary" id="nextBtn">Continuar</button></div>
+  `;
+}
+
+function renderQuestions(key, questions, title, sub){
+  const ans = state.answers;
+  const html = questions.map(qq=>{
+    const current = ans[qq.id];
+    const opts = qq.opts.map(([label,val])=>{
+      const checked = current===val?'checked':'';
+      const sel = current===val?'selected':'';
+      return `<label class="opt ${sel}"><input type="radio" name="${qq.id}" value="${val}" ${checked}><span>${label}</span></label>`;
+    }).join('');
+    return `<div class="field"><label>${qq.q}</label><div class="opt-group" data-qid="${qq.id}">${opts}</div></div>`;
+  }).join('');
+  return `
+    <div class="step-label">Criterios técnicos</div>
+    <h2 class="step-title">${title}</h2>
+    <p class="step-sub">${sub}</p>
+    ${html}
+    <div class="nav-row">
+      <button class="btn-ghost" id="backBtn">Atrás</button>
+      <button class="btn-primary" id="nextBtn" disabled>Continuar</button>
+    </div>
+  `;
+}
+
+function renderODS(){
+  const ans = state.answers;
+  const chips = odsList.map(o=>{
+    const sel = state.odsSelected.includes(o.n) ? 'selected' : '';
+    return `<div class="ods-chip ${sel}" data-ods="${o.n}"><span class="num">ODS ${o.n}</span><span>${o.name}</span></div>`;
+  }).join('');
+
+  const qHtml = odsQuestions.map(qq=>{
+    const current = ans[qq.id];
+    const opts = qq.opts.map(([label,val])=>{
+      const checked = current===val?'checked':'';
+      const sel = current===val?'selected':'';
+      return `<label class="opt ${sel}"><input type="radio" name="${qq.id}" value="${val}" ${checked}><span>${label}</span></label>`;
+    }).join('');
+    return `<div class="field"><label>${qq.q}</label><div class="opt-group" data-qid="${qq.id}">${opts}</div></div>`;
+  }).join('');
+
+  return `
+    <div class="step-label">Agenda 2030</div>
+    <h2 class="step-title">Alineación con los ODS</h2>
+    <p class="step-sub">Selecciona los ODS a los que contribuye el proyecto y responde los criterios de coherencia.</p>
+    <div class="field">
+      <label>ODS relacionados (selecciona los que apliquen)</label>
+      <div class="ods-grid" id="odsGrid">${chips}</div>
+      <div class="ods-help">Puedes seleccionar uno o varios.</div>
+    </div>
+    ${qHtml}
+    <div class="nav-row">
+      <button class="btn-ghost" id="backBtn">Atrás</button>
+      <button class="btn-primary" id="nextBtn" disabled>Ver diagnóstico</button>
+    </div>
+  `;
+}
+
+function computeResults(){
+  let marcoScore=0, derechosScore=0, odsScore=0;
+  marcoQuestions.forEach(q=> marcoScore += (state.answers[q.id]||0));
+  derechosQuestions.forEach(q=> derechosScore += (state.answers[q.id]||0));
+  odsQuestions.forEach(q=> odsScore += (state.answers[q.id]||0));
+
+  const marcoMax = marcoQuestions.length*2;
+  const derechosMax = derechosQuestions.length*2;
+  const odsMax = odsQuestions.length*2;
+  const total = marcoScore + derechosScore + odsScore;
+  const maxTotal = marcoMax + derechosMax + odsMax;
+  const pct = total/maxTotal;
+
+  let band, label;
+  if(pct>=0.75){ band='green'; label='Proyecto sólido — listo para presentar a financiamiento'; }
+  else if(pct>=0.5){ band='amber'; label='Proyecto viable — requiere ajustes antes de presentarse'; }
+  else { band='red'; label='Proyecto en fase temprana — necesita reformulación sustantiva'; }
+
+  const allQ = [...marcoQuestions,...derechosQuestions,...odsQuestions];
+  const recos = [];
+  allQ.forEach(q=>{
+    const val = state.answers[q.id];
+    if(val===0 || val===1) recos.push(weakReco(q.id));
+  });
+
+  return { marcoScore, marcoMax, derechosScore, derechosMax, odsScore, odsMax, total, maxTotal, pct, band, label, recos: recos.slice(0,5) };
+}
+
+function weakReco(id){
+  const map = {
+    objetivo:'Reformula el objetivo en una sola oración verificable: qué cambia, en quién y en qué plazo.',
+    indicadores:'Define al menos un indicador por resultado con línea base y meta numérica.',
+    riesgos:'Incorpora una matriz simple de riesgos con responsable y medida de mitigación.',
+    presupuesto_coherente:'Revisa la coherencia entre rubros presupuestarios y actividades del cronograma.',
+    enfoque_derechos:'Explicita cómo el proyecto contribuye a garantizar derechos específicos de la población meta.',
+    participacion:'Incluye un mecanismo de consulta con la población meta antes de la formulación final.',
+    sostenibilidad:'Define quién y cómo se hará cargo de los resultados tras el periodo de financiamiento externo.',
+    genero_diversidad:'Desagrega datos por género y añade medidas específicas para poblaciones vulnerables.',
+    ods_identificacion:'Identifica los ODS y metas específicas (p.ej. ODS 1.2, ODS 5.1) a los que contribuye el proyecto.',
+    ods_coherencia:'Verifica que cada actividad principal pueda vincularse directamente a al menos un ODS declarado.',
+    ods_indicadores:'Adopta al menos un indicador oficial de la Agenda 2030 como referencia para medir resultados.',
+  };
+  return map[id] || 'Revisa este criterio antes de presentar el proyecto.';
+}
+
+function buildExportText(r){
+  const date = new Date().toLocaleDateString('es-ES',{day:'2-digit',month:'long',year:'numeric'});
+  const g = state.general;
+  const semaforo = r.band==='green'?'🟢 VERDE':r.band==='amber'?'🟡 ÁMBAR':'🔴 ROJO';
+  const odsStr = state.odsSelected.length ? state.odsSelected.map(n=>`ODS ${n}`).join(', ') : 'No especificados';
+  const recoStr = r.recos.length
+    ? r.recos.map((rc,i)=>`  ${i+1}. ${rc}`).join('\n')
+    : '  Sin debilidades críticas identificadas.';
+  return `EVALUADOR TÉCNICO DE PROYECTOS DE COOPERACIÓN
+Diagnóstico generado el ${date}
+${'─'.repeat(52)}
+
+DATOS DEL PROYECTO
+  Sector: ${g.sector||'No especificado'}
+  Población meta: ${g.poblacion||'No especificada'}
+  Presupuesto: ${g.presupuesto ? 'USD '+Number(g.presupuesto).toLocaleString('es-ES') : 'No especificado'}
+  Duración: ${g.duracion ? g.duracion+' meses' : 'No especificada'}
+  ODS relacionados: ${odsStr}
+
+RESULTADO GLOBAL
+  ${semaforo} — ${r.label}
+  Puntaje total: ${r.total} / ${r.maxTotal} puntos (${Math.round(r.pct*100)}%)
+
+DESGLOSE POR CRITERIO
+  Marco lógico:              ${r.marcoScore} / ${r.marcoMax}
+  Derechos y sostenibilidad: ${r.derechosScore} / ${r.derechosMax}
+  Alineación ODS:            ${r.odsScore} / ${r.odsMax}
+
+RECOMENDACIONES PRIORITARIAS
+${recoStr}
+
+${'─'.repeat(52)}
+Herramienta generada con IA · Evaluador Técnico de Proyectos v2`;
+}
+
+function renderResultado(){
+  const r = computeResults();
+  const odsStr = state.odsSelected.length
+    ? state.odsSelected.map(n=>`<span class="ods-tag">ODS ${n}</span>`).join('')
+    : '<span style="font-size:13px;color:#7a7060;">No se seleccionaron ODS</span>';
+
+  const recoHtml = r.recos.length
+    ? r.recos.map(rec=>`<div class="reco-item"><span class="dot"></span><span>${rec}</span></div>`).join('')
+    : `<div class="reco-item"><span class="dot"></span><span>No se identificaron debilidades críticas en los criterios evaluados.</span></div>`;
+
+  return `
+    <div class="result-top">
+      <div class="light ${r.band}">${Math.round(r.pct*100)}%</div>
+      <p class="result-verdict">${r.label}</p>
+      <p class="result-score">${r.total} / ${r.maxTotal} puntos · ${state.general.sector||'Sector no especificado'}</p>
+      <div class="ods-tags" style="justify-content:center;margin-top:10px;">${odsStr}</div>
+    </div>
+
+    <div class="breakdown">
+      <div class="bd-card">
+        <div class="bd-label">Marco lógico</div>
+        <div class="bd-val">${r.marcoScore}/${r.marcoMax}</div>
+      </div>
+      <div class="bd-card">
+        <div class="bd-label">Derechos y sost.</div>
+        <div class="bd-val">${r.derechosScore}/${r.derechosMax}</div>
+      </div>
+      <div class="bd-card">
+        <div class="bd-label">Alineación ODS</div>
+        <div class="bd-val">${r.odsScore}/${r.odsMax}</div>
+      </div>
+    </div>
+
+    <div class="reco-title">Recomendaciones prioritarias</div>
+    ${recoHtml}
+
+    <div class="export-row">
+      <button class="btn-ghost" id="restartBtn">Evaluar otro proyecto</button>
+      <button class="btn-copy btn-primary" id="copyBtn">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+        Copiar diagnóstico
+      </button>
+    </div>
+  `;
+}
+
+function attachHandlers(){
+  const s = steps[state.step];
+
+  if(s==='general'){
+    document.getElementById('sector').addEventListener('change', e=> state.general.sector=e.target.value);
+    document.getElementById('poblacion').addEventListener('input', e=> state.general.poblacion=e.target.value);
+    document.getElementById('presupuesto').addEventListener('input', e=> state.general.presupuesto=e.target.value);
+    document.getElementById('duracion').addEventListener('input', e=> state.general.duracion=e.target.value);
+    document.getElementById('nextBtn').addEventListener('click', ()=>{ state.step++; render(); });
+  }
+
+  if(s==='marco' || s==='derechos'){
+    document.querySelectorAll('.opt-group').forEach(g=>{
+      const qid = g.dataset.qid;
+      g.querySelectorAll('input[type=radio]').forEach(input=>{
+        input.addEventListener('change', e=>{
+          state.answers[qid] = parseInt(e.target.value);
+          render();
+        });
+      });
+    });
+    document.getElementById('backBtn').addEventListener('click', ()=>{ state.step--; render(); });
+    const questions = s==='marco' ? marcoQuestions : derechosQuestions;
+    const allAnswered = questions.every(q=> state.answers[q.id]!==undefined);
+    const nb = document.getElementById('nextBtn');
+    nb.disabled = !allAnswered;
+    nb.addEventListener('click', ()=>{ if(allAnswered){ state.step++; render(); } });
+  }
+
+  if(s==='ods'){
+    // ODS chip toggles
+    document.querySelectorAll('.ods-chip').forEach(chip=>{
+      chip.addEventListener('click', ()=>{
+        const n = parseInt(chip.dataset.ods);
+        const idx = state.odsSelected.indexOf(n);
+        if(idx>-1) state.odsSelected.splice(idx,1);
+        else state.odsSelected.push(n);
+        render();
+      });
+    });
+    // radio answers
+    document.querySelectorAll('.opt-group').forEach(g=>{
+      const qid = g.dataset.qid;
+      g.querySelectorAll('input[type=radio]').forEach(input=>{
+        input.addEventListener('change', e=>{
+          state.answers[qid] = parseInt(e.target.value);
+          render();
+        });
+      });
+    });
+    document.getElementById('backBtn').addEventListener('click', ()=>{ state.step--; render(); });
+    const allAnswered = odsQuestions.every(q=> state.answers[q.id]!==undefined);
+    const nb = document.getElementById('nextBtn');
+    nb.disabled = !allAnswered;
+    nb.addEventListener('click', ()=>{ if(allAnswered){ state.step++; render(); } });
+  }
+
+  if(s==='resultado'){
+    document.getElementById('restartBtn').addEventListener('click', ()=>{
+      state.step=0; state.general={sector:'',poblacion:'',presupuesto:'',duracion:''}; 
+      state.answers={}; state.odsSelected=[];
+      render();
+    });
+    document.getElementById('copyBtn').addEventListener('click', ()=>{
+      const r = computeResults();
+      const text = buildExportText(r);
+      navigator.clipboard.writeText(text).then(()=>{
+        const btn = document.getElementById('copyBtn');
+        btn.textContent = '✓ Copiado';
+        btn.classList.add('copied');
+        setTimeout(()=>{ btn.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copiar diagnóstico'; btn.classList.remove('copied'); }, 2200);
+      });
+    });
+  }
+}
+
+render();
+</script>
+</body>
+</html>
